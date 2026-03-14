@@ -1,0 +1,58 @@
+"use client";
+
+import { useRef, useState, ReactNode } from "react";
+import { motion, useSpring, useMotionValue } from "framer-motion";
+
+interface MagneticButtonProps {
+  children: ReactNode;
+  className?: string;
+  distance?: number;
+}
+
+export default function MagneticButton({
+  children,
+  className = "",
+  distance = 40,
+}: MagneticButtonProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const springX = useSpring(x, { stiffness: 150, damping: 15 });
+  const springY = useSpring(y, { stiffness: 150, damping: 15 });
+
+  const handleMouseMove = (event: React.MouseEvent) => {
+    if (!ref.current) return;
+    const { clientX, clientY } = event;
+    const { left, top, width, height } = ref.current.getBoundingClientRect();
+    
+    const centerX = left + width / 2;
+    const centerY = top + height / 2;
+    
+    const deltaX = clientX - centerX;
+    const deltaY = clientY - centerY;
+    
+    x.set(deltaX * (distance / (width / 2)));
+    y.set(deltaY * (distance / (height / 2)));
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        x: springX,
+        y: springY,
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
